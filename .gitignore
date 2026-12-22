@@ -205,3 +205,6 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Dataset from Kaggle (see data/raw/README.md)
+data/raw/*.csv

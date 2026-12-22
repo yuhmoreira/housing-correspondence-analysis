@@ -1,112 +1,60 @@
-# 🏠 Housing Market Correspondence Analysis (CA & MCA)
+<p align="center"><img src="images/header.png" alt="" width="100%"></p>
 
-Statistical exploration of a housing dataset using **Correspondence Analysis (CA)** and **Multiple Correspondence Analysis (MCA)** to uncover hidden patterns between **price**, **area**, and **amenities** such as **air conditioning**, **hot water heating**, **furnishing status**, and others.
+# Housing prices: which features come with a higher price?
 
-The project combines:
-- Chi-Square tests + Cramér’s V for **feature selection**
-- **Jenks Natural Breaks** for optimal binning of continuous variables
-- 2D and 3D **perceptual maps** (including animation) to visualize categorical associations
+Uses correspondence analysis, clusters and regression to understand 545 houses: what goes together in cheap and expensive ones, and how much each feature is associated with the price.
 
----
+![Map of house features and price](images/mca_map.png)
 
-## 📊 Main Analyses
+## Result
 
-### 1. Chi-Square Tests & Cramér’s V
+| House profile | Houses | Median price | Median area | Price per area |
+|---|---|---|---|---|
+| Small and simple | 304 | 3.68 million | 3,750 | 962 |
+| Large and simple | 123 | 4.97 million | 6,600 | 821 |
+| **Large and complete** | 118 | **6.63 million** | 6,323 | 1,113 |
 
-Before running CA/MCA, we:
-- Test independence between the target variable (e.g. `price_bin`) and each categorical feature
-- Use **p-value** to check statistical significance
-- Use **Cramér’s V** to measure **strength of association**
+- **Size is not everything.** With almost the same area, complete houses have a median price 33% higher than simple ones.
+- **Area is still the feature most related to the price**, followed by bathrooms and air conditioning.
+- **When the other features stay the same**, air conditioning and one more bathroom come with a price about 18% to 19% higher.
 
-This avoids including variables that are either:
-- Not associated with price at all, or
-- Statistically significant but with **negligible effect size**
+![Price difference of each feature](images/price_difference.png)
 
-> **Key idea:** p-value tells us *“is there an association?”*  
-> Cramér’s V tells us *“how strong is it?”*
+## How it works
 
----
+1. **Fair comparison:** every feature is compared with the price by correlation and by Cramér's V, always with two groups.
+2. **Map:** multiple correspondence analysis (MCA) with 8 features. The price is placed on the map only afterwards. With the Greenacre correction, the map shows 83% of the information.
+3. **Profiles:** K-Means groups the houses by their position on the map.
+4. **Regression:** estimates the price difference of each feature, with confidence intervals. It explains 67% of the price variation in houses it did not see.
 
-### 2. Binning with Jenks Natural Breaks
-
-Continuous variables like **price** and **area** are transformed into categories using **Jenks Natural Breaks** (`jenkspy`), which:
-- Minimizes variance **within** groups
-- Maximizes variance **between** groups
-- Finds **natural groupings** in skewed real‑world distributions
-
-This produces bins such as:
-
-- `price_bin`: `low`, `medium`, `high`, `very_high`  
-- `area_bin`: `small`, `medium`, `large`, `very_large`
-
-These bins are more faithful to the data than equal-width or equal-frequency cuts and are ideal for CA/MCA.
-
----
-
-### 3. Simple Correspondence Analysis (CA)
-
-We first run **CA** using only:
-
-- `price_bin`  
-- `area_bin`
-
-Results:
-- The first two dimensions explain **≈ 100% of inertia**, so a 2D map is almost a perfect summary.
-- Clear gradient:  
-  - `low` ↔ `small`  
-  - `high` / `very_high` ↔ `large` / `very_large`
-
-This confirms the intuitive but now statistically supported idea: **larger houses are generally more expensive**, but the very top price tier starts to show its own distinct behaviour.
-
----
-
-### 4. Multiple Correspondence Analysis (MCA)
-
-Next, we add a third variable:
-
-- `airconditioning` (`yes` / `no`)
-
-With **MCA**, we now analyse the joint structure of:
-- `price_bin`
-- `area_bin`
-- `airconditioning`
-
-2D MCA map:
-- The first two dimensions explain a **smaller share of inertia** (e.g. ~44%), because the information is spread across more dimensions.
-- We begin to see that **air conditioning** is strongly aligned with **high price** and **larger areas**, while `low` + `small` tend to be associated with `no` air conditioning.
-
-3D MCA map (with rotation):
-- By using **three dimensions**, we recover more of the lost inertia and see that:
-  - `very_large` and `very_high` form particularly distinctive profiles.
-  - The “standard” segment (`low`, `small`, `no`, `medium`) lies close to the “floor” of the space,
-    while premium categories “lift off” into different directions.
-
----
-
-## 🧪 Methods & Libraries
-
-- **Python**: data handling and analysis
-- **pandas / numpy**: data manipulation
-- **scipy.stats**: chi-square tests
-- **Cramér’s V**: custom calculation from chi-square
-- **jenkspy**: Jenks Natural Breaks binning
-- **prince**: CA and MCA implementation
-- **seaborn / matplotlib**: 2D and 3D visualizations (including animation)
-
----
-
-## 📁 Project Structure
+## Project structure
 
 ```text
-.
 ├── data/
-│   └── Housing.csv                  # Original dataset (download from Kaggle)
+│   └── raw/                       place for the Kaggle file
 ├── notebooks/
-│   ├── Correspondence_Analysis_Housing.ipynb
-├── outputs/
-│   ├── ca_2d_perceptual_map.png
-│   ├── mca_2d_perceptual_map.png
-│   └── mca_3d_perceptual_map.gif
+│   └── housing_analysis.ipynb     full analysis
+├── images/                        charts created by the notebook
 ├── requirements.txt
-├── README.md
 └── LICENSE
+```
+
+## Run it
+
+```bash
+git clone https://github.com/yuhmoreira/housing-correspondence-analysis.git
+cd housing-correspondence-analysis
+pip install -r requirements.txt
+```
+
+Download `Housing.csv` from [Kaggle](https://www.kaggle.com/datasets/abdullahmeo/housing-price-prediction), save it in `data/raw` and open `notebooks/housing_analysis.ipynb`.
+
+## Limitations
+
+- The data does not inform the city, the year, the currency or the age of the houses.
+- The results show association, not cause: installing air conditioning does not guarantee a higher price.
+- The number of profiles is a choice. Other numbers had similar quality.
+
+---
+
+Made by [Rogerson Moreira](https://github.com/yuhmoreira). MIT License for the code.
